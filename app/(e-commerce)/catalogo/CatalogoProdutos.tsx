@@ -1,7 +1,11 @@
 import ProductCard from "@/components/produto/ProductCard";
 import type { Produto } from "@/types/produto/produto";
 
-export default function CatalogoProdutos({ produtos }: { produtos: Produto[] }) {
+export default function CatalogoProdutos({
+  produtos,
+}: {
+  produtos: Produto[];
+}) {
   if (produtos.length === 0) {
     return <p>Nenhum produto disponível no catálogo no momento.</p>;
   }

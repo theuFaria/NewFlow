@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import { Inter } from "next/font/google";
+import Footer from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
   title: "New Flow Moda Fitness | Seu movimento. Seu estilo.",
@@ -22,10 +21,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <link rel="shortcut icon" href="/images/icon.svg" type="image/x-icon" />
       </head>
-      <body className={`${inter.className}`}>
-        <header>
-          <Navbar />
-        </header>
+      <body className={`${inter.className} bg-yellow-100`}>
         {children}
         <Footer />
       </body>

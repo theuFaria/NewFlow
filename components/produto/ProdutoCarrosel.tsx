@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import ChevronLeft from "@/public/svg/ChevronLeft";
-import ChevronRight from "@/public/svg/ChevronRight";
+import { ChevronRight, ChevronLeft, Circle } from "lucide-react";
 
 export default function ProdutoCarrosel({
   imagens,
@@ -50,19 +49,16 @@ export default function ProdutoCarrosel({
             className="py-1 hover:cursor-pointer w-8 h-8 rounded-full bg-[#5A595F]  opacity-50 flex items-center justify-center"
           >
             <span className="pr-1">
-              <ChevronLeft cor="#31393C" width="20" height="20" />
+              <ChevronLeft size={20} />
             </span>
           </button>
 
           <div className="flex h-full items-end justify-center gap-3 mb-4">
             {imagens.map((_, posicao) => (
-              <div
+              <Circle
                 key={posicao}
-                aria-label={`Ver imagem ${posicao + 1} de ${imagens.length}`}
-                aria-current={indice === posicao ? "true" : undefined}
-                className={`h-2.5 w-2.5 rounded-full border opacity-70 ${
-                  indice === posicao ? "bg-white" : "bg-black"
-                }`}
+                size={8}
+                fill={indice === posicao ? "#111" : "#eee"}
               />
             ))}
           </div>
@@ -74,7 +70,7 @@ export default function ProdutoCarrosel({
             className="py-1 hover:cursor-pointer w-8 h-8 bg-[#5A595F] rounded-full opacity-50 flex items-center justify-center"
           >
             <span className="pl-1">
-              <ChevronRight cor="#31393C" width="20" height="20" />
+              <ChevronRight size={20} />
             </span>
           </button>
         </div>

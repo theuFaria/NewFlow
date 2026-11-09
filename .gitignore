@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/tests/
 
 # scripts locais de teste manual (qualquer pasta)
 teste.ts
