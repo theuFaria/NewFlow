@@ -3,10 +3,8 @@ import { instagramUrl } from "@/lib/site";
 
 const links = [
   { label: "Início", href: "/home" },
-  // { label: "Destaques", href: "/#destaques" },
-  { label: "Sobre", href: "/#sobre" },
-  // { label: "Inspiração", href: "/#inspiracao" },
-  { label: "Loja", href: "/catalogo" },
+  { label: "Sobre", href: "/home/#sobre" },
+  { label: "Produtos", href: "/catalogo" },
 ];
 
 export default function Navbar() {

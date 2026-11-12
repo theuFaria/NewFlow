@@ -2,7 +2,7 @@ export type ProdutoApi = {
   id: string;
   nome: string;
   codigo_interno: string;
-  possui_variacao: string;
+  possui_variacao: "1" | "0";
   grupo_id: string;
   nome_grupo: string;
   estoque: number;
@@ -16,6 +16,7 @@ export type ProdutoApi = {
 type variacao = {
   variacao: {
     id: string;
+    variacao_api_id: string;
     codigo: string;
     nome: string;
     estoque: number;

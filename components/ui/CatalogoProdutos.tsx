@@ -1,4 +1,4 @@
-import ProductCard from "@/components/produto/ProductCard";
+import ProductCard from "@/components/produtoCard/Card";
 import type { Produto } from "@/types/produto/produto";
 
 export default function CatalogoProdutos({
@@ -16,12 +16,7 @@ export default function CatalogoProdutos({
       className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 gap-y-18 mb-16"
     >
       {produtos.map((produto) => (
-        <ProductCard
-          key={produto.codigo_interno || produto.id}
-          nome_produto={produto.nome}
-          imagens={produto.fotos}
-          valor={produto.valor}
-        />
+        <ProductCard produto={produto} key={produto.codigo_interno} />
       ))}
     </section>
   );

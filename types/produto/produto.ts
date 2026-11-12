@@ -7,5 +7,6 @@ export type Produto = {
   fotos: string[];
   cores?: string[];
   tamanhos?: string[];
-  genero?: string[]
+  genero?: string;
+  duasCores?: [string, string];
 };

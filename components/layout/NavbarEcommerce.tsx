@@ -21,7 +21,9 @@ export default function NavbarEcommerce() {
           ))}
       </ul>
       <span className="justify-self-center whitespace-nowrap font-bold text-xl tracking-wide">
+        <Link href={"/catalogo"}>
         New Flow
+        </Link>
       </span>
       <ul className="flex gap-6 justify-self-end">
         <li>

@@ -2,7 +2,6 @@ import { ApiResponse } from "@/types/apiResponse";
 import { apiRequest } from "./cliente";
 import { ProdutoApi } from "@/types/produto/produtoApi";
 import { Produto } from "@/types/produto/produto";
-import { mapperProduto } from "../mapper/produto";
 
 type Loja = "NEWFLOW" | "INTIMIDADE";
 
@@ -18,8 +17,15 @@ function escolherLoja(loja: Loja) {
 }
 
 export async function getProdutosApiLoja(loja: Loja): Promise<ProdutoApi[]> {
+  const lojaId = escolherLoja(loja);
+
+  if (!lojaId) {
+    throw new Error(`ID da loja ${loja} não configurado.`);
+  }
+
+  const params = new URLSearchParams({ loja_id: lojaId });
   const response: ApiResponse<ProdutoApi[]> = await apiRequest(
-    `produtos?loja_id=${escolherLoja(loja)}`,
+    `produtos?${params.toString()}`,
     "GET",
   );
 
@@ -59,9 +65,20 @@ export async function unificarProdutos(
 export async function getProdutoLojaById(
   id: number,
   loja: Loja,
-): Promise<Produto> {
+): Promise<ProdutoApi> {
+  const lojaId = escolherLoja(loja);
+
+  if (!lojaId) {
+    throw new Error(`ID da loja ${loja} não configurado.`);
+  }
+
+  const params = new URLSearchParams({
+    id: String(id),
+    loja_id: lojaId,
+  });
+
   const response = await apiRequest<ProdutoApi[]>(
-    `produtos?id=${id}&loja_id=${escolherLoja(loja)}`,
+    `produtos?${params.toString()}`,
     "GET",
   );
 
@@ -71,5 +88,44 @@ export async function getProdutoLojaById(
     throw new Error(`Produto ${id} não encontrado`);
   }
 
-  return mapperProduto(produto);
+  return produto;
+}
+
+export async function getProdutoLojaByCodigo(
+  codigo: string,
+  loja: Loja,
+): Promise<ProdutoApi> {
+  const codigoInterno = codigo.trim();
+
+  if (!codigoInterno) {
+    throw new Error("Código não informado.");
+  }
+
+  const lojaId = escolherLoja(loja);
+
+  if (!lojaId) {
+    throw new Error(`ID da loja ${loja} não configurado.`);
+  }
+
+  const params = new URLSearchParams({ loja_id: lojaId });
+  params.set("codigo", codigoInterno); // parâmetro de busca da API
+
+  const { data }: ApiResponse<ProdutoApi[]> = await apiRequest(
+    `produtos?${params.toString()}`,
+    "GET",
+  );
+
+  const correspondencias = data.filter(
+    (produto) => produto.codigo_interno === codigoInterno,
+  );
+
+  if (correspondencias.length === 0) {
+    throw new Error(`Produto ${codigoInterno} não encontrado.`);
+  }
+
+  if (correspondencias.length > 1) {
+    throw new Error(`Mais de um produto encontrado para o código ${codigoInterno}.`);
+  }
+
+  return correspondencias[0];
 }
