@@ -7,7 +7,16 @@ import {
 import type { Produto } from "@/types/produto/produto";
 import { buscarDicionarioVariacoes } from "@/lib/gestaoclick/grade";
 import { mapperProduto } from "@/lib/mapper/produto";
-import { DicionarioVariacoes } from "@/types/grade";
+import { DicionarioVariacoes } from "@/types/produto/grade";
+import {
+  buscarDicionarioGrupos,
+  getIdSegmentos,
+} from "@/lib/gestaoclick/grupo";
+import { classificarSegmentoPorGrupo } from "@/lib/catalogo/grupos";
+import type {
+  DicionarioGrupos,
+  GruposRaizSegmentos,
+} from "@/types/produto/grupo";
 
 export type ProdutoPendente = {
   codigo: string;
@@ -21,10 +30,12 @@ export type ResultadoCatalogo = {
 
 async function carregarCatalogoSelecionado(
   selecionados: ProdutoSelecionado[],
+  dicionario: DicionarioVariacoes,
+  dicionarioGrupos: DicionarioGrupos,
+  raizes: GruposRaizSegmentos,
 ): Promise<ResultadoCatalogo> {
   const produtos: Produto[] = [];
   const pendentes: ProdutoPendente[] = [];
-  const dicionario: DicionarioVariacoes = await buscarDicionarioVariacoes();
 
   for (const item of selecionados) {
     try {
@@ -32,7 +43,12 @@ async function carregarCatalogoSelecionado(
         item.codigo_interno,
         "NEWFLOW",
       );
-      produtos.push(mapperProduto(produto, dicionario));
+      const segmento = classificarSegmentoPorGrupo(
+        produto.grupo_id,
+        dicionarioGrupos,
+        raizes,
+      );
+      produtos.push(mapperProduto(produto, dicionario, segmento));
     } catch (erro) {
       const produto: ProdutoPendente = {
         codigo: item.codigo_interno,
@@ -46,7 +62,12 @@ async function carregarCatalogoSelecionado(
     for (const item of [...pendentes]) {
       try {
         const produto = await getProdutoLojaByCodigo(item.codigo, "NEWFLOW");
-        produtos.push(mapperProduto(produto, dicionario));
+        const segmento = classificarSegmentoPorGrupo(
+          produto.grupo_id,
+          dicionarioGrupos,
+          raizes,
+        );
+        produtos.push(mapperProduto(produto, dicionario, segmento));
         pendentes.splice(pendentes.indexOf(item), 1);
       } catch (erro) {
         item.motivo = erro instanceof Error ? erro.message : String(erro);
@@ -63,13 +84,22 @@ async function carregarCatalogoSelecionado(
 
 export async function buscarProdutos(): Promise<ResultadoCatalogo> {
   const selecionados = await lerProdutosSelecionados();
-  return buscarCatalogoEmCache(selecionados);
+  if (selecionados.length === 0) return { produtos: [], pendentes: [] };
+
+  const raizes = getIdSegmentos();
+  const dicionario = await buscarDicionarioVariacoes();
+  const dicionarioGrupos = await buscarDicionarioGrupos();
+  return buscarCatalogoEmCache(
+    selecionados,
+    dicionario,
+    dicionarioGrupos,
+    raizes,
+  );
 }
 
-// O Next inclui os argumentos na chave: alterações na seleção do CSV geram
-// outra entrada, enquanto seleções iguais reutilizam o catálogo em cache.
+// Alterações no CSV, nas referências ou nas raízes geram outra entrada.
 const buscarCatalogoEmCache = unstable_cache(
   carregarCatalogoSelecionado,
-  ["catalogo-produtos-selecionados-v2"],
+  ["catalogo-produtos-selecionados-v4-segmento"],
   { revalidate: 1800 },
 );

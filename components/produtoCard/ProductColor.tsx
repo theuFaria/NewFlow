@@ -1,10 +1,24 @@
-export default function ProductColor({ color }: { color: string }) {
+type Props = {
+  color: string;
+  hover?: boolean;
+  sizes?: number;
+  className?: string;
+};
+
+export default function ProductColor({
+  color,
+  hover,
+  sizes,
+  className = "",
+}: Props) {
   return (
     <div
       style={{
         backgroundColor: color,
+        width: sizes ? sizes : undefined,
+        height: sizes ? sizes : undefined,
       }}
-      className={`w-4.5 h-4.5 rounded-full border-[#DDDED7] border-2 hover:border-gray-700 hover:w-6 hover:h-6 transition-all duration-300 hover:cursor-pointer`}
+      className={`${sizes ? "" : "w-4.5 h-4.5"} ${hover ? "hover:w-6 hover:h-6 hover:border-gray-700 transition-all duration-300" : ""} ${className} rounded-full border-border border-2  hover:cursor-pointer`}
     ></div>
   );
 }

@@ -10,7 +10,7 @@ const paginas = {
 type Props =
   | { pagina: "home" }
   | { pagina: "produtos" }
-  | { pagina: "produto"; nomeProduto: string };
+  | { pagina: "produto"; nomeProduto: string; segmento: string };
 
 export default function BreadcrumbPagina(props: Props) {
   let items: ItemBreadcrumb[] = [];
@@ -20,7 +20,12 @@ export default function BreadcrumbPagina(props: Props) {
   } else if (props.pagina === "produtos") {
     items = [paginas.home, paginas.catalogo];
   } else if (props.pagina === "produto") {
-    items = [paginas.home, paginas.catalogo, { nome: props.nomeProduto }];
+    items = [
+      paginas.home,
+      paginas.catalogo,
+      { nome: props.segmento },
+      { nome: props.nomeProduto },
+    ];
   }
   return <Breadcrumb items={items} />;
 }

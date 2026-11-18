@@ -2,7 +2,11 @@ import Link from "next/link";
 import { ItemBreadcrumb } from "@/types/ui/ItemBreadcrumb";
 import { ChevronRight } from "lucide-react";
 
-export default function Breadcrumb({ items: items }: { items: ItemBreadcrumb[] }) {
+export default function Breadcrumb({
+  items: items,
+}: {
+  items: ItemBreadcrumb[];
+}) {
   return (
     <nav aria-label="Caminho de navegação">
       <ol className="flex flex-wrap items-center gap-2 text-sm text-secondary">
@@ -16,7 +20,7 @@ export default function Breadcrumb({ items: items }: { items: ItemBreadcrumb[] }
             >
               {indice > 0 && (
                 <span aria-hidden="true">
-                  <ChevronRight size={16}/>
+                  <ChevronRight size={16} />
                 </span>
               )}
 

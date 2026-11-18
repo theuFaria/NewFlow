@@ -11,7 +11,7 @@ export default function NavbarEcommerce() {
   const size = 18;
 
   return (
-    <nav className="grid h-10 w-full grid-cols-[1fr_auto_1fr] items-center px-8">
+    <nav className="grid h-15 w-full grid-cols-[1fr_auto_1fr] items-center px-8">
       <ul className="flex gap-6 font-semibold text-sm">
         {links &&
           links.map((link) => (
@@ -20,10 +20,8 @@ export default function NavbarEcommerce() {
             </Link>
           ))}
       </ul>
-      <span className="justify-self-center whitespace-nowrap font-bold text-xl tracking-wide">
-        <Link href={"/catalogo"}>
-        New Flow
-        </Link>
+      <span className="justify-self-center whitespace-nowrap font-semibold text-2xl tracking-wide">
+        <Link href={"/home"}>New Flow</Link>
       </span>
       <ul className="flex gap-6 justify-self-end">
         <li>

@@ -2,7 +2,7 @@ import type {
   DicionarioVariacoes,
   GradeApi,
   TipoVariacao,
-} from "@/types/grade";
+} from "@/types/produto/grade";
 
 /** IDs das grades desta conta; as opções de cada grade vêm da API. */
 export const TIPOS_POR_GRADE: Readonly<Partial<Record<string, TipoVariacao>>> =
@@ -13,7 +13,6 @@ export const TIPOS_POR_GRADE: Readonly<Partial<Record<string, TipoVariacao>>> =
     "1922666": "tamanho",
   };
 
-/** Transformação pura: não consulta o ERP e não altera as grades recebidas. */
 export function montarDicionarioVariacoes(
   grades: GradeApi[],
 ): DicionarioVariacoes {

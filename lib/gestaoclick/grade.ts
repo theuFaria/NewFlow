@@ -1,12 +1,13 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
-import type { DicionarioVariacoes, GradeApi } from "@/types/grade";
+import type { DicionarioVariacoes, GradeApi } from "@/types/produto/grade";
 import {
   montarDicionarioVariacoes,
   TIPOS_POR_GRADE,
 } from "@/lib/catalogo/grades";
 import { apiRequest } from "./cliente";
+import { consultarComRetentativa } from "./retentativa";
 
 const IDS_GRADES = Object.keys(TIPOS_POR_GRADE);
 
@@ -43,7 +44,9 @@ export async function consultarGrade(id: string): Promise<GradeApi> {
   if (!/^[0-9]+$/.test(id)) {
     throw new Error("ID de grade inválido.");
   }
-  const resposta = await apiRequest<unknown>(`grades/${id}`, "GET");
+  const resposta = await consultarComRetentativa(() =>
+    apiRequest<unknown>(`grades/${id}`, "GET"),
+  );
   if (
     resposta.code !== 200 ||
     resposta.status !== "success" ||

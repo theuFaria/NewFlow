@@ -25,9 +25,3 @@ type variacao = {
     };
   };
 };
-
-export type GrupoProduto = {
-  id: number;
-  grupo_pai_id: number;
-  nome: string;
-};

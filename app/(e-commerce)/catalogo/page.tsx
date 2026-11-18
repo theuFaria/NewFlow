@@ -30,7 +30,7 @@ async function ConteudoCatalogo() {
   return (
     <>
       <div className="mb-13 flex w-full justify-between">
-        <BreadcrumbPagina pagina="produtos"/>
+        <BreadcrumbPagina pagina="produtos" />
         <span className="flex items-center rounded-xl text-sm">
           {`${produtos.length} ${produtos.length === 1 ? "produto" : "produtos"}`}
           <span className="pl-2">
