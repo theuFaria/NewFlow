@@ -7,7 +7,7 @@ export type CorProduto = {
 };
 
 export type Produto = {
-  id: number;
+  id: string;
   nome: string;
   valor: number;
   estoque: number;

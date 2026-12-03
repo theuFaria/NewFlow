@@ -1,5 +1,7 @@
+import { unstable_cache } from "next/cache";
 import { ApiResponse } from "@/types/apiResponse";
 import { apiRequest } from "./cliente";
+import { consultarComRetentativa } from "./retentativa";
 import { ProdutoApi } from "@/types/produto/produtoApi";
 import { Produto } from "@/types/produto/produto";
 
@@ -124,8 +126,35 @@ export async function getProdutoLojaByCodigo(
   }
 
   if (correspondencias.length > 1) {
-    throw new Error(`Mais de um produto encontrado para o código ${codigoInterno}.`);
+    throw new Error(
+      `Mais de um produto encontrado para o código ${codigoInterno}.`,
+    );
   }
 
   return correspondencias[0];
+}
+
+/**
+ * Versão em cache de getProdutoLojaByCodigo, usada pela página do produto.
+ * A primeira visita consulta o ERP; as seguintes, de qualquer usuário, reutilizam.
+ * Persistência de 10 minutos.
+ * Erros não são guardados, então códigos inválidos não poluem o cache.
+ */
+export async function buscarProdutoCacheado(
+  codigo: string,
+  loja: Loja = "NEWFLOW",
+): Promise<ProdutoApi> {
+  const codigoInterno = codigo.trim();
+  const buscar = unstable_cache(
+    () =>
+      consultarComRetentativa(() =>
+        getProdutoLojaByCodigo(codigoInterno, loja),
+      ),
+    ["gestaoclick-produto-v1", loja, codigoInterno],
+    {
+      revalidate: 600,
+      tags: ["gestaoclick-produtos", `produto-${codigoInterno}`],
+    },
+  );
+  return buscar();
 }

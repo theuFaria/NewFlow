@@ -1,9 +1,9 @@
-import ProdutoCarrosel from "./ProdutoCarrosel";
+import ProdutoImage from "./ProductImage";
 import ProductColor from "./ProductColor";
 import { Produto } from "@/types/produto/produto";
 import Link from "next/link";
-import formatarNome from "@/utils/formatarNome";
-import formatarMoeda from "@/utils/formatarMoeda";
+import formatarNome from "@/types/utils/formatarNome";
+import formatarMoeda from "@/types/utils/formatarMoeda";
 
 export default function ProductCard({ produto }: { produto: Produto }) {
   const valorFormatado = formatarMoeda(produto.valor);
@@ -12,7 +12,7 @@ export default function ProductCard({ produto }: { produto: Produto }) {
 
   return (
     <div className="w-full max-w-77 min-w-0 mx-auto h-full min-h-135">
-      <ProdutoCarrosel produto={produto} />
+      <ProdutoImage produto={produto} />
       <div className="h-[25%] flex flex-col font-medium">
         <span className="text-[10px] pb-2 text-accent font-semibold tracking-widest">
           Moda Intima

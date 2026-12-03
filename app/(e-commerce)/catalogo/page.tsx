@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { buscarProdutos } from "./content";
 import CatalogoProdutos from "../../../components/ui/CatalogoProdutos";
 import { Tally1 } from "lucide-react";
-import BreadcrumbPagina from "@/components/ui/BreadcrumbPagina";
+import BreadcrumbPagina from "@/components/layout/BreadcrumbPagina";
 
 async function ConteudoCatalogo() {
   // Evita consultar o ERP durante o build; a consulta fica no cache do servidor.

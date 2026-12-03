@@ -43,6 +43,11 @@ body {
   font-family: 'Poppins', sans-serif;
 }
 
+/* Com o body em coluna, o conteúdo ocupa o espaço restante e o rodapé fica embaixo. */
+main {
+  flex: 1;
+}
+
 .container {
   width: min(calc(100% - var(--page-gutter)), 1240px);
   margin-inline: auto;

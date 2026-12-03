@@ -20,12 +20,7 @@ export default function BreadcrumbPagina(props: Props) {
   } else if (props.pagina === "produtos") {
     items = [paginas.home, paginas.catalogo];
   } else if (props.pagina === "produto") {
-    items = [
-      paginas.home,
-      paginas.catalogo,
-      { nome: props.segmento },
-      { nome: props.nomeProduto },
-    ];
+    items = [paginas.home, paginas.catalogo, { nome: props.segmento }];
   }
   return <Breadcrumb items={items} />;
 }

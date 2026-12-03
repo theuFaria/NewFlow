@@ -11,7 +11,7 @@ export function mapperProduto(
 ): Produto {
   const result: Produto = {} as Produto;
   result.nome = produto.nome.trim();
-  result.id = Number(produto.id);
+  result.id = produto.id;
   result.estoque = Number(produto.estoque);
   result.valor = Number(produto.valor_venda);
   result.codigo_interno = produto.codigo_interno.trim();

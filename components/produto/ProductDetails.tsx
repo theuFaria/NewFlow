@@ -1,15 +1,24 @@
-"use client";
-
 import { Produto } from "@/types/produto/produto";
-import FormatarNome from "@/utils/formatarNome";
+import FormatarNome from "@/types/utils/formatarNome";
 import ProductColor from "../produtoCard/ProductColor";
-import { useState } from "react";
-import formatarMoeda from "@/utils/formatarMoeda";
-import BreadcrumbPagina from "@/components/ui/BreadcrumbPagina";
+import formatarMoeda from "@/types/utils/formatarMoeda";
+import BreadcrumbPagina from "@/components/layout/BreadcrumbPagina";
 
-export default function ProductDetails({ produto }: { produto: Produto }) {
-  const [indiceCores, setIndiceCores] = useState(0);
-  const [indiceTamanho, setIndiceTamanho] = useState(0);
+type Props = {
+  produto: Produto;
+  cor: number;
+  tamanho: number;
+  aoAlterarCor: (novoValor: number) => void;
+  aoAlterarTamanho: (novoValor: number) => void;
+};
+
+export default function ProductDetails({
+  produto,
+  cor: indiceCores,
+  tamanho: indiceTamanho,
+  aoAlterarCor,
+  aoAlterarTamanho,
+}: Props) {
   const nomeFormatado = FormatarNome(produto.nome);
   const segmento = FormatarNome(produto.segmento);
   const valorFormatado = formatarMoeda(produto.valor);
@@ -44,7 +53,7 @@ export default function ProductDetails({ produto }: { produto: Produto }) {
                   <button
                     type="button"
                     aria-label={cor.nome}
-                    onClick={() => setIndiceCores(posicao)}
+                    onClick={() => aoAlterarCor(posicao)}
                   >
                     {posicao === indiceCores ? (
                       <div className="rounded-full border-black border-2">
@@ -93,7 +102,7 @@ export default function ProductDetails({ produto }: { produto: Produto }) {
               <button
                 type="button"
                 key={tamanho}
-                onClick={() => setIndiceTamanho(posicao)}
+                onClick={() => aoAlterarTamanho(posicao)}
               >
                 <div
                   className={`${clasesDivTamanho} hover:border-2 hover:border-black hover:cursor-pointer`}

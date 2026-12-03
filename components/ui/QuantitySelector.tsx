@@ -1,35 +1,43 @@
-"use client";
 import { Plus, Minus } from "lucide-react";
-import { useState } from "react";
 
-export default function QuantitySelector() {
-  const [quantidade, setQuantidade] = useState(1);
+type Props = {
+  quantidade: number;
+  aoAlterar: (novoValor: number) => void;
+  width?: string;
+  height?: string;
+  iconsSize?: number;
+};
 
-  function diminuir() {
-    if (quantidade <= 1) {
-      return;
-    }
-    setQuantidade(quantidade - 1);
-  }
-
-  function aumentar() {
-    setQuantidade(quantidade + 1);
-  }
-  const tamanho = 16;
+export default function QuantitySelector({
+  quantidade,
+  aoAlterar,
+  width,
+  height,
+  iconsSize = 16,
+}: Props) {
+  const tamanho = iconsSize;
   return (
     <div
-      className={`flex justify-between items-center w-40 border border-border p-2 rounded-md`}
+      className={`flex justify-between ${width ? "" : "w-40"} items-center border border-border p-2 rounded-md`}
+      style={{ width, height }}
     >
-      <button type="button" id="plus" onClick={diminuir} key={"plus"}>
+      <button
+        type="button"
+        aria-label="Diminuir quantidade"
+        disabled={quantidade <= 1}
+        onClick={() => aoAlterar(quantidade - 1)}
+      >
         <Minus
           size={tamanho}
           cursor={quantidade <= 1 ? "default" : "pointer"}
         />
       </button>
-      <span className="transition-all duration-300" id="quantidade">
-        {quantidade}
-      </span>
-      <button type="button" id="aumentar" onClick={aumentar} key={"minus"}>
+      <span className="transition-all duration-300">{quantidade}</span>
+      <button
+        type="button"
+        aria-label="Aumentar quantidade"
+        onClick={() => aoAlterar(quantidade + 1)}
+      >
         <Plus size={tamanho} cursor={"pointer"} />
       </button>
     </div>

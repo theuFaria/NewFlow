@@ -8,6 +8,20 @@ export default function ProductImage({ produto }: { produto: Produto }) {
   const [indice, setIndice] = useState(0);
   const fotos = produto.fotos;
 
+  if (fotos.length === 0) {
+    return (
+      <div className="w-full h-[60%] contain-content">
+        <Image
+          src="/images/produto_indisponivel.svg"
+          alt={`Produto sem imagem`}
+          width={500}
+          height={500}
+          className="w-full h-full object-contain col-span-3"
+        ></Image>
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-6 mb-8">
       <div className="col-span-1">
