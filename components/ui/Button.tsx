@@ -4,7 +4,7 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   children?: React.ReactNode;
   texto?: string;
   className?: string;
-  sizes?: number;
+  textSize?: "sm" | "md" | "lg" | "xl";
   variant?: "primary" | "white" | "empty";
 }
 
@@ -13,13 +13,13 @@ export default function Button({
   type: typeButton = "button",
   onClick,
   className = "",
+  textSize = "xl",
   variant,
   children,
 }: Props) {
   let classe;
   if (variant === "primary") {
-    classe =
-      "bg-accent2 text-black text-xl w-full hover:border-2 p-1.5 hover:cursor-pointer";
+    classe = `bg-accent2 text-black text-${textSize} w-full hover:border-2 p-1.5 hover:cursor-pointer`;
   } else if (variant === "white") {
     classe =
       "bg-white border border-border hover:border-2 hover:border-black p-1.5  hover:cursor-pointer";

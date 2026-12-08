@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { buscarProdutoCacheado } from "@/lib/gestaoclick/produto";
-import { mapperProduto } from "@/lib/mapper/produto";
+import { mapperProduto } from "@/lib/mapeadores/produto";
 import { buscarDicionarioVariacoes } from "@/lib/gestaoclick/grade";
 import {
   buscarDicionarioGrupos,

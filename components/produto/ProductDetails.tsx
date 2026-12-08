@@ -1,7 +1,7 @@
 import { Produto } from "@/types/produto/produto";
-import FormatarNome from "@/types/utils/formatarNome";
+import FormatarNome from "@/types/utilitarios/formatarNome";
 import ProductColor from "../produtoCard/ProductColor";
-import formatarMoeda from "@/types/utils/formatarMoeda";
+import formatarMoeda from "@/types/utilitarios/formatarMoeda";
 import BreadcrumbPagina from "@/components/layout/BreadcrumbPagina";
 
 type Props = {

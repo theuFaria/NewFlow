@@ -2,8 +2,8 @@ import ProdutoImage from "./ProductImage";
 import ProductColor from "./ProductColor";
 import { Produto } from "@/types/produto/produto";
 import Link from "next/link";
-import formatarNome from "@/types/utils/formatarNome";
-import formatarMoeda from "@/types/utils/formatarMoeda";
+import formatarNome from "@/types/utilitarios/formatarNome";
+import formatarMoeda from "@/types/utilitarios/formatarMoeda";
 
 export default function ProductCard({ produto }: { produto: Produto }) {
   const valorFormatado = formatarMoeda(produto.valor);

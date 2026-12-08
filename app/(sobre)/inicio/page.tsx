@@ -1,4 +1,5 @@
 import Image from "next/image";
+import SetaExterna from "@/components/ui/SetaExterna";
 import { instagramUrl } from "@/lib/site";
 import { conteudoHome as content, type Photo } from "./content";
 import { textos as texto } from "./content";
@@ -85,7 +86,7 @@ export default function Home() {
               <div className="hero-actions">
                 <a className="button button-primary" href="#destaques">
                   {texto.hero.botoes_destaque[0]}{" "}
-                  <span aria-hidden="true">↗</span>
+                  <SetaExterna />
                 </a>
                 <a
                   className="button button-outline"
@@ -94,7 +95,7 @@ export default function Home() {
                   rel="noopener noreferrer"
                 >
                   {texto.hero.botoes_destaque[1]}{" "}
-                  <span aria-hidden="true">↗</span>
+                  <SetaExterna />
                 </a>
               </div>
             </div>
@@ -148,7 +149,7 @@ export default function Home() {
                       aria-label={`${contactLabel} — ${roupa.name ?? `peça ${index + 1}`}`}
                       className="roupa-link"
                     >
-                      ↗
+                      <SetaExterna />
                     </a>
                   </div>
                 </article>
@@ -160,7 +161,7 @@ export default function Home() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              {contactLabel} <span aria-hidden="true">↗</span>
+              {contactLabel} <SetaExterna />
             </a>
           </div>
         </section>
@@ -193,7 +194,7 @@ export default function Home() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Acompanhe a New Flow <span aria-hidden="true">↗</span>
+                Acompanhe a New Flow <SetaExterna />
               </a>
             </div>
           </div>
@@ -232,7 +233,7 @@ export default function Home() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Mais inspirações no Instagram <span aria-hidden="true">↗</span>
+              Mais inspirações no Instagram <SetaExterna />
             </a>
           </div>
         </section>
@@ -260,7 +261,7 @@ export default function Home() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Ver localização <span aria-hidden="true">↗</span>
+                    Ver localização <SetaExterna />
                   </a>
                 )}
                 <a
@@ -269,7 +270,7 @@ export default function Home() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Entrar em contato <span aria-hidden="true">↗</span>
+                  Entrar em contato <SetaExterna />
                 </a>
               </div>
             </div>

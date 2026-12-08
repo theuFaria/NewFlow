@@ -3,11 +3,11 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import Button from "../ui/Button";
-import { X } from "lucide-react";
+import { Divide, X } from "lucide-react";
 import { useCarrinho } from "./CartProvider";
 import styles from "./Cart.module.css";
 import ItemCard from "./ItemCart";
-import formatarMoeda from "@/types/utils/formatarMoeda";
+import formatarMoeda from "@/types/utilitarios/formatarMoeda";
 
 export default function Cart() {
   const { fecharCarrinho, cartIsOpen, items } = useCarrinho();
@@ -60,13 +60,18 @@ export default function Cart() {
       <div id="items" className="flex-1 overflow-y-auto">
         {items.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 text-center text-sm text-secondary">
-            <p>Seu carrinho está vazio.</p>
-            <Link
-              href="/catalogo"
-              onClick={fecharCarrinho}
-              className="font-semibold text-black underline underline-offset-2"
-            >
-              Ver catálogo
+            <p className="leading-5">
+              Seu carrinho está vazio
+              <br />
+              Explore nossa loja para achar seu fluxo.
+            </p>
+            <Link href="/catalogo" onClick={fecharCarrinho}>
+              <Button
+                texto="Continuar Comprando"
+                variant="primary"
+                className="p-2.5"
+                textSize="md"
+              ></Button>
             </Link>
           </div>
         ) : (
@@ -79,20 +84,28 @@ export default function Cart() {
           ))
         )}
       </div>
-      <footer className="flex shrink-0 flex-col gap-2 border-t-2 border-black text-sm">
-        <div className="mt-4 flex justify-between text-secondary">
-          <span>Subtotal: </span>
-          <span>{valorTotal}</span>
-        </div>
-        <hr className="text-border" />
-        <div className="flex justify-between font-semibold">
-          <span>Total:</span>
-          <span>{valorTotal}</span>
-        </div>
-        <hr className="text-border" />
-        <Button texto="Finalizar Compra" variant="primary" className=""/>
-        <Button texto="Continuar Comprando" variant="white" />
-      </footer>
+      {items.length != 0 && (
+        <footer className="flex shrink-0 flex-col gap-2 border-t-2 border-black text-sm">
+          <div className="mt-4 flex justify-between text-secondary">
+            <span>Subtotal: </span>
+            <span>{valorTotal}</span>
+          </div>
+          <hr className="text-border" />
+          <div className="flex justify-between font-semibold">
+            <span>Total:</span>
+            <span>{valorTotal}</span>
+          </div>
+          <hr className="text-border" />
+          <Link href={"/pagamento"} onClick={fecharCarrinho}>
+            <Button texto="Finalizar Compra" variant="primary" />
+          </Link>
+          <Button
+            texto="Continuar Comprando"
+            variant="white"
+            onClick={() => fecharCarrinho()}
+          />
+        </footer>
+      )}
     </aside>
   );
 }

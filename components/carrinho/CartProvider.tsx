@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import Cart from "./Cart";
-import { ItemCart } from "@/types/cart/ItemCart";
+import { ItemCart } from "@/types/carrinho/ItemCart";
 
 type CartContextValue = {
   cartIsOpen: boolean;
@@ -20,6 +20,7 @@ type CartContextValue = {
   atualizarQuantidade: (item: ItemCart, quantidade: number) => void;
   items: ItemCart[];
   quantidadeItens: number;
+  carrinhoCarregado: boolean;
 };
 
 const CHAVE_STORAGE = "newflow:carrinho";
@@ -92,6 +93,7 @@ export default function CartProvider({ children }: Props) {
         atualizarQuantidade,
         items,
         quantidadeItens,
+        carrinhoCarregado: hidratado,
       }}
     >
       {children}

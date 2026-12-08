@@ -6,7 +6,7 @@ import {
 } from "@/lib/catalogo/produtoSelecionado";
 import type { Produto } from "@/types/produto/produto";
 import { buscarDicionarioVariacoes } from "@/lib/gestaoclick/grade";
-import { mapperProduto } from "@/lib/mapper/produto";
+import { mapperProduto } from "@/lib/mapeadores/produto";
 import { DicionarioVariacoes } from "@/types/produto/grade";
 import {
   buscarDicionarioGrupos,

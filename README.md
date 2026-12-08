@@ -18,10 +18,10 @@ O projeto ainda está em construção. A apresentação visual, os textos e as i
 
 ## Páginas
 
-| Rota | Conteúdo |
-| :--- | :--- |
-| `/home` | Apresentação da marca |
-| `/` e `/catalogo` | Catálogo de produtos |
+| Rota                | Conteúdo                                              |
+| :------------------ | :---------------------------------------------------- |
+| `/inicio`           | Apresentação da marca                                 |
+| `/` e `/catalogo`   | Catálogo de produtos                                  |
 | `/produto/[codigo]` | Página do produto, pelo código interno do GestãoClick |
 
 ## Escolha dos produtos do catálogo

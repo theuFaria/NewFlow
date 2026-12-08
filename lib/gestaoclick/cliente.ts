@@ -25,6 +25,10 @@ export async function apiRequest<T>(
 
   if (body != undefined && method.toUpperCase() != "GET") {
     options.body = body;
+    options.headers = {
+      ...options.headers,
+      "Content-Type": "application/json",
+    };
   }
 
   const response = await fetch(`${url}/${endpoint}`, options);

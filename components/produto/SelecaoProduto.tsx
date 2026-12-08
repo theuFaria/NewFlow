@@ -4,7 +4,7 @@ import ProductDetails from "./ProductDetails";
 import BuyProduct from "./BuyProduct";
 import { Produto } from "@/types/produto/produto";
 import { useState } from "react";
-import { ItemCart } from "@/types/cart/ItemCart";
+import { ItemCart } from "@/types/carrinho/ItemCart";
 
 type Props = {
   produto: Produto;

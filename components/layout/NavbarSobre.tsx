@@ -1,9 +1,10 @@
 import Link from "next/link";
+import SetaExterna from "@/components/ui/SetaExterna";
 import { instagramUrl } from "@/lib/site";
 
 const links = [
-  { label: "Início", href: "/home" },
-  { label: "Sobre", href: "/home/#sobre" },
+  { label: "Início", href: "/inicio" },
+  { label: "Sobre", href: "/inicio/#sobre" },
   { label: "Produtos", href: "/catalogo" },
 ];
 
@@ -31,7 +32,7 @@ export default function Navbar() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Instagram <span aria-hidden="true">↗</span>
+          Instagram <SetaExterna />
         </a>
       </div>
     </nav>

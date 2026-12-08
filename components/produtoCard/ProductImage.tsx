@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import type { Produto } from "@/types/produto/produto";
 import Link from "next/link";
+import Button from "../ui/Button";
 
 export default function ProdutoImage({ produto }: { produto: Produto }) {
   const [mostrarSegundaFoto, setMostrarSegundaFoto] = useState(false);
@@ -33,7 +34,7 @@ export default function ProdutoImage({ produto }: { produto: Produto }) {
       : produto.fotos[0];
 
   return (
-    <div className="w-full h-[75%] relative mb-1.5 overflow-hidden">
+    <div className="w-full h-[75%] relative mb-1.5 overflow-hidden group-relative">
       <Link
         href={`/produto/${encodeURIComponent(produto.codigo_interno)}`}
         className="block h-full w-full cursor-default"

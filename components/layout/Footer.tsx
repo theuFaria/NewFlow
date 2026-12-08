@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SetaExterna from "@/components/ui/SetaExterna";
 import { instagramUrl } from "@/lib/site";
 
 export default function Footer() {
@@ -14,7 +15,7 @@ export default function Footer() {
         </Link>
         <span>Movimento e estilo, do seu jeito.</span>
         <a href={instagramUrl} target="_blank" rel="noopener noreferrer">
-          Instagram ↗
+          Instagram <SetaExterna />
         </a>
       </div>
     </footer>

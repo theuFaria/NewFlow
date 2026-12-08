@@ -1,5 +1,5 @@
-import { ItemCart } from "@/types/cart/ItemCart";
-import { useCarrinho } from "../cart/CartProvider";
+import { ItemCart } from "@/types/carrinho/ItemCart";
+import { useCarrinho } from "../carrinho/CartProvider";
 import Button from "../ui/Button";
 import QuantitySelector from "../ui/QuantitySelector";
 
@@ -23,7 +23,6 @@ export default function BuyProduct({
         <Button
           texto="Comprar"
           variant="primary"
-          sizes={50}
           onClick={() => {
             adicionarItem(produtoSelecionado);
             abrirCarrinho();

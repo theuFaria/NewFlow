@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Search, ShoppingCart } from "lucide-react";
 import Button from "../ui/Button";
-import { useCarrinho } from "../cart/CartProvider";
+import { useCarrinho } from "../carrinho/CartProvider";
 
 export default function NavbarEcommerce() {
   const links = [

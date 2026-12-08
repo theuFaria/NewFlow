@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { ItemCart } from "@/types/cart/ItemCart";
-import formatarNome from "@/types/utils/formatarNome";
-import formatarMoeda from "@/types/utils/formatarMoeda";
+import { ItemCart } from "@/types/carrinho/ItemCart";
+import formatarNome from "@/types/utilitarios/formatarNome";
+import formatarMoeda from "@/types/utilitarios/formatarMoeda";
 import QuantitySelector from "../ui/QuantitySelector";
 import { useCarrinho } from "./CartProvider";
 import Link from "next/link";

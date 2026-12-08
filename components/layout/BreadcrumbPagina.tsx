@@ -2,7 +2,7 @@ import { ItemBreadcrumb } from "@/types/ui/ItemBreadcrumb";
 import Breadcrumb from "./Breadcrumb";
 
 const paginas = {
-  home: { nome: "Início", href: "/home" },
+  home: { nome: "Início", href: "/inicio" },
   catalogo: { nome: "Produtos", href: "/catalogo" },
   produto: { nome: "Produto" },
 };

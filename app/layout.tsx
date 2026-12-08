@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Inter } from "next/font/google";
+import CartProvider from "@/components/carrinho/CartProvider";
 import Footer from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
@@ -21,9 +22,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <link rel="shortcut icon" href="/images/icon.svg" type="image/x-icon" />
       </head>
-      <body className={`${inter.className} bg-yellow-100 overflow-x-hidden min-h-screen flex flex-col`}>
-        {children}
-        <Footer />
+      <body
+        className={`${inter.className} bg-yellow-100 overflow-x-hidden min-h-screen flex flex-col`}
+      >
+        <CartProvider>
+          {children}
+          <Footer />
+        </CartProvider>
       </body>
     </html>
   );
