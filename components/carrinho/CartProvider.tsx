@@ -27,6 +27,11 @@ const CHAVE_STORAGE = "newflow:carrinho";
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+/** Não deixa a quantidade passar do estoque conhecido (quando há). */
+function limitar(quantidade: number, estoque: number | undefined) {
+  return estoque === undefined ? quantidade : Math.min(quantidade, estoque);
+}
+
 type Props = {
   children: ReactNode;
 };
@@ -68,7 +73,11 @@ export default function CartProvider({ children }: Props) {
       }
       return itemAtuais.map((it) =>
         it.id === item.id
-          ? { ...it, quantidade: it.quantidade + item.quantidade }
+          ? {
+              ...it,
+              estoque: item.estoque,
+              quantidade: limitar(it.quantidade + item.quantidade, item.estoque),
+            }
           : it,
       );
     });
@@ -77,7 +86,9 @@ export default function CartProvider({ children }: Props) {
   function atualizarQuantidade(item: ItemCart, quantidade: number) {
     setItems((itemAtuais) =>
       itemAtuais.map((it) =>
-        it.id === item.id ? { ...it, quantidade: Math.max(1, quantidade) } : it,
+        it.id === item.id
+          ? { ...it, quantidade: limitar(Math.max(1, quantidade), it.estoque) }
+          : it,
       ),
     );
   }

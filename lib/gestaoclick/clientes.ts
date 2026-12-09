@@ -119,7 +119,10 @@ export async function cadastrarCliente(
   dados: NovoCliente,
 ): Promise<ClienteApi> {
   const { endereco } = dados;
-  const cidadeId = await buscarIdCidade(endereco.cidade, endereco.estado);
+  // Retirada na loja: o cliente é cadastrado sem endereço.
+  const cidadeId = endereco
+    ? await buscarIdCidade(endereco.cidade, endereco.estado)
+    : null;
 
   const corpo = {
     tipo_pessoa: "PF",
@@ -128,19 +131,22 @@ export async function cadastrarCliente(
     email: dados.email,
     celular: dados.celular,
     ativo: "1",
-    enderecos: [
-      {
-        endereco: {
-          cep: endereco.cep,
-          logradouro: endereco.logradouro,
-          numero: endereco.numero,
-          complemento: endereco.complemento ?? null,
-          bairro: endereco.bairro,
-          cidade_id: cidadeId,
-          estado: endereco.estado.toUpperCase(),
-        },
-      },
-    ],
+    enderecos:
+      endereco && cidadeId
+        ? [
+            {
+              endereco: {
+                cep: endereco.cep,
+                logradouro: endereco.logradouro,
+                numero: endereco.numero,
+                complemento: endereco.complemento ?? null,
+                bairro: endereco.bairro,
+                cidade_id: cidadeId,
+                estado: endereco.estado.toUpperCase(),
+              },
+            },
+          ]
+        : [],
   };
 
   const resposta = await apiRequest<unknown>(

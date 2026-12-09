@@ -23,5 +23,6 @@ export type NovoCliente = {
   cpf: string;
   email: string;
   celular: string;
-  endereco: EnderecoCliente;
+  /** Ausente quando o cliente escolhe retirar o pedido na loja. */
+  endereco?: EnderecoCliente;
 };

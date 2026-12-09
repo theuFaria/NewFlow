@@ -3,13 +3,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCarrinho } from "@/components/carrinho/CartProvider";
+import { useCheckout } from "./CheckoutProvider";
 import formatarMoeda from "@/types/utilitarios/formatarMoeda";
 import formatarNome from "@/types/utilitarios/formatarNome";
 
 export default function ResumoPedido() {
   const { items, carrinhoCarregado, abrirCarrinho } = useCarrinho();
 
-  const total = items.reduce((soma, it) => soma + it.valor * it.quantidade, 0);
+  const { tipoEntrega, frete } = useCheckout();
+
+  const subtotal = items.reduce(
+    (soma, it) => soma + it.valor * it.quantidade,
+    0,
+  );
+  const valorFrete = tipoEntrega === "envio" ? (frete?.preco ?? null) : 0;
+  const total = subtotal + (valorFrete ?? 0);
 
   return (
     <section
@@ -86,16 +94,28 @@ export default function ResumoPedido() {
           <hr className="h-0.5 border-0 bg-(--page-ink)" />
           <div className="flex items-center justify-between text-sm text-secondary">
             <span>Subtotal</span>
-            <span>{formatarMoeda(total)}</span>
+            <span>{formatarMoeda(subtotal)}</span>
+          </div>
+          <div className="flex items-center justify-between text-sm text-secondary">
+            <span>
+              {tipoEntrega === "envio" ? "Frete" : "Retirada na loja"}
+            </span>
+            <span>
+              {valorFrete === null
+                ? "Calculado após o CEP"
+                : valorFrete === 0
+                  ? "Grátis"
+                  : formatarMoeda(valorFrete)}
+            </span>
           </div>
           <hr className="border-border" />
           <div className="flex items-center justify-between text-xl font-bold">
             <span>Total</span>
             <span>{formatarMoeda(total)}</span>
           </div>
-          <p className="text-xs text-secondary">
+          {/* <p className="text-xs text-secondary">
             Até 2x de {formatarMoeda(total / 2)} sem juros
-          </p>
+          </p> */}
         </>
       )}
     </section>

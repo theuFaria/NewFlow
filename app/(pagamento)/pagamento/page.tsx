@@ -1,5 +1,7 @@
 import DadosCompradorForm from "@/components/comprador/DadosCompradorForm";
+import CheckoutProvider from "@/components/comprador/CheckoutProvider";
 import ResumoPedido from "@/components/comprador/ResumoPedido";
+import { conteudoHome } from "@/app/(sobre)/inicio/content";
 
 export default function Page() {
   return (
@@ -11,13 +13,19 @@ export default function Page() {
         </p>
       </div>
 
-      <div className="flex flex-col items-start gap-10 lg:flex-row lg:gap-30">
-        <div className="w-full flex-1 lg:pr-10">
-          <DadosCompradorForm />
+      <CheckoutProvider>
+        <div className="flex flex-col items-start gap-10 lg:flex-row lg:gap-30">
+          <div className="w-full flex-1 lg:pr-10">
+            <DadosCompradorForm
+              loja={{
+                endereco: conteudoHome.endereco,
+                mapsUrl: conteudoHome.mapsUrl,
+              }}
+            />
+          </div>
+          <ResumoPedido />
         </div>
-
-        <ResumoPedido />
-      </div>
+      </CheckoutProvider>
     </main>
   );
 }

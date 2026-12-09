@@ -44,7 +44,7 @@ const texto = (
     .transform((valor) => valor.trim().replace(/\s+/g, " "))
     .pipe(z.string().min(1, obrigatorio).max(max, limite));
 
-export const compradorSchema = z.object({
+const identidadeSchema = z.object({
   nome: z
     .string()
     .transform((valor) => valor.trim().replace(/\s+/g, " "))
@@ -86,7 +86,9 @@ export const compradorSchema = z.object({
     .toLowerCase()
     .min(1, "Informe o e-mail.")
     .pipe(z.email("E-mail inválido.")),
+});
 
+const enderecoSchema = z.object({
   cep: z
     .string()
     .transform(somenteDigitos)
@@ -118,28 +120,61 @@ export const compradorSchema = z.object({
     ),
 });
 
+export const TIPOS_ENTREGA = ["retirada", "envio"] as const;
+export type TipoEntrega = (typeof TIPOS_ENTREGA)[number];
+
+/**
+ * Retirada na loja não precisa de endereço; só o envio exige os campos de
+ * endereço. O campo `tipoEntrega` decide qual das duas formas é validada.
+ */
+export const compradorSchema = z.discriminatedUnion(
+  "tipoEntrega",
+  [
+    identidadeSchema.extend({ tipoEntrega: z.literal("retirada") }),
+    identidadeSchema
+      .extend(enderecoSchema.shape)
+      .extend({ tipoEntrega: z.literal("envio") }),
+  ],
+  { error: "Escolha como quer receber o pedido." },
+);
+
 export type Comprador = z.infer<typeof compradorSchema>;
 
-export type CampoComprador = keyof Comprador;
+export type CampoComprador =
+  | keyof z.infer<typeof identidadeSchema>
+  | keyof z.infer<typeof enderecoSchema>
+  | "tipoEntrega";
 
-/** Nomes dos campos do formulário, na ordem do schema. */
-export const CAMPOS_COMPRADOR = Object.keys(
-  compradorSchema.shape,
-) as CampoComprador[];
+/** Nomes dos campos do formulário. */
+export const CAMPOS_COMPRADOR = [
+  ...Object.keys(identidadeSchema.shape),
+  "tipoEntrega",
+  ...Object.keys(enderecoSchema.shape),
+] as CampoComprador[];
 
 export type CompradorState = {
   ok: boolean;
   errors?: Partial<Record<CampoComprador, string[]>>;
-  values?: Record<CampoComprador, string>;
+  /** Itens do carrinho recusados na conferência de preço e estoque. */
+  problemasCarrinho?: string[];
+  /** Opção de frete ausente ou que não confere com a cotação do servidor. */
+  erroFrete?: string;
+  values?: Partial<Record<CampoComprador, string>>;
 };
 
 /** Converte os dados validados do checkout no formato do cadastro de cliente. */
 export function paraNovoCliente(dados: Comprador): NovoCliente {
-  return {
+  const cliente = {
     nome: dados.nome,
     cpf: dados.cpf,
     email: dados.email,
     celular: dados.celular,
+  };
+  // Retirada na loja: o cliente é cadastrado sem endereço.
+  if (dados.tipoEntrega === "retirada") return cliente;
+
+  return {
+    ...cliente,
     endereco: {
       cep: dados.cep.replace(/^(\d{5})(\d{3})$/, "$1-$2"),
       logradouro: dados.logradouro,

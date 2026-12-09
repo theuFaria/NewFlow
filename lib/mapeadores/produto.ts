@@ -1,4 +1,8 @@
-import { Produto } from "@/types/produto/produto";
+import type {
+  CorProduto,
+  Produto,
+  VariacaoProduto,
+} from "@/types/produto/produto";
 import { ProdutoApi } from "@/types/produto/produtoApi";
 import { DicionarioVariacoes } from "@/types/produto/grade";
 import type { SegmentoProduto } from "@/types/produto/grupo";
@@ -18,6 +22,7 @@ export function mapperProduto(
   result.segmento = segmento;
   result.cores = [];
   result.tamanhos = [];
+  result.variacoes = [];
 
   if (produto.fotos.length >= 1) {
     result.fotos = produto.fotos;
@@ -27,6 +32,12 @@ export function mapperProduto(
 
   if (produto.possui_variacao === "1") {
     for (const v of produto.variacoes) {
+      const variacao: VariacaoProduto = {
+        id: v.variacao.variacao_api_id,
+        codigo: String(v.variacao.codigo ?? "").trim(),
+        estoque: Number(v.variacao.estoque),
+      };
+      result.variacoes.push(variacao);
       const ids = v.variacao.variacao_api_id.split(":");
       const nomes = v.variacao.nome.split("/").map((nome) => nome.trim());
       if (
@@ -40,17 +51,9 @@ export function mapperProduto(
       const opcoes = ids.map((id) => dicionario[id]);
       for (const [indice, opc] of opcoes.entries()) {
         if (opc?.tipo === "cor") {
-          if (!result.cores.some((cor) => cor.id === opc.id)) {
-            result.cores.push({
-              id: opc.id,
-              nome: nomes[indice],
-              hex: opc.hex,
-            });
-          }
+          variacao.cor = { id: opc.id, nome: nomes[indice], hex: opc.hex };
         } else if (opc?.tipo === "tamanho") {
-          if (!result.tamanhos.includes(opc.nome)) {
-            result.tamanhos.push(opc.nome);
-          }
+          variacao.tamanho = opc.nome;
         } else if (opc?.tipo === "genero") {
           result.genero = opc.nome.toUpperCase();
         } else if (opc?.tipo === "duasCores") {
@@ -58,7 +61,35 @@ export function mapperProduto(
         }
       }
     }
+    definirVariacoes(result, result.variacoes);
   }
 
   return result;
+}
+
+/** Cores e tamanhos das variações, sem repetição e na ordem em que aparecem. */
+export function opcoesDe(variacoes: VariacaoProduto[]): {
+  cores: CorProduto[];
+  tamanhos: string[];
+} {
+  const cores: CorProduto[] = [];
+  const tamanhos: string[] = [];
+  for (const { cor, tamanho } of variacoes) {
+    if (cor && !cores.some((c) => c.id === cor.id)) cores.push(cor);
+    if (tamanho && !tamanhos.includes(tamanho)) tamanhos.push(tamanho);
+  }
+  return { cores, tamanhos };
+}
+
+/**
+ * Define as variações do produto e recalcula o que depende delas: o estoque
+ * (soma das variações) e as listas de cores e tamanhos.
+ */
+export function definirVariacoes(
+  produto: Produto,
+  variacoes: VariacaoProduto[],
+): void {
+  produto.variacoes = variacoes;
+  produto.estoque = variacoes.reduce((soma, v) => soma + v.estoque, 0);
+  Object.assign(produto, opcoesDe(variacoes));
 }

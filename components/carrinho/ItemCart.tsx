@@ -75,6 +75,7 @@ export default function ItemCard({ item, border }: Props) {
             <QuantitySelector
               aoAlterar={(novo) => atualizarQuantidade(item, novo)}
               quantidade={item.quantidade}
+              maximo={item.estoque}
               width="75px"
               iconsSize={10}
               height="25px"
