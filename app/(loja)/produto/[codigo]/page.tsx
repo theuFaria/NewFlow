@@ -52,7 +52,8 @@ async function ConteudoProduto({ params }: Props) {
     );
   }
 
-  if (produto.estoque <= 0) {
+  // Esgotado abre normalmente (só para ver); desativado no GestãoClick, não.
+  if (!produto.ativo) {
     return (
       <div
         className="w-full flex-1 flex items-center justify-center"

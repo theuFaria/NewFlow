@@ -16,7 +16,7 @@ export default function NavbarEcommerce() {
   const size = 18;
 
   return (
-    <nav className="grid h-15 w-full grid-cols-[1fr_auto_1fr] items-center px-8">
+    <nav className="grid h-15 w-full grid-cols-[1fr_auto_1fr] items-center px-8 border-b border-secondary shadow">
       <ul className="flex gap-6 font-semibold text-sm">
         {links &&
           links.map((link) => (

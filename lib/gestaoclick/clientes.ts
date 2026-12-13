@@ -1,16 +1,22 @@
 import "server-only";
 
-import { formatCPF } from "@brazilian-utils/brazilian-utils";
+import { unstable_cache } from "next/cache";
+import {
+  formatCep,
+  formatCPF,
+  formatPhone,
+} from "@brazilian-utils/brazilian-utils";
 import type { ClienteApi, NovoCliente } from "@/types/cliente/cliente";
 import { apiRequest } from "./cliente";
 import { consultarComRetentativa } from "./retentativa";
 
-// ATENÇÃO: o formato exato dos filtros e do corpo abaixo foi montado a partir do
-// objeto de cliente da documentação (GET /clientes). Confirme na referência da API
-// do GestãoClick, com a conta de testes, antes de ligar isto ao pagamento:
-//   1. o filtro `cpf` de GET /clientes (e se ele espera o CPF com máscara);
-//   2. o corpo de POST /clientes (campos e aninhamento de `enderecos`);
-//   3. o endpoint e os campos de `cidades` usados em buscarIdCidade.
+// Conferido com a documentação da API do GestãoClick:
+//   - GET /clientes filtra por `cpf_cnpj` (com ou sem pontuação, busca parcial);
+//   - POST /clientes recebe `enderecos: [{ endereco: { ..., cidade_id } }]`, com
+//     CEP e celular mascarados, como no exemplo da documentação;
+//   - GET /cidades não devolve a UF: o filtro `estado_id` (id de /estados, não a
+//     sigla) é o que separa cidades de mesmo nome em estados diferentes.
+// Falta confirmar com a conta de testes se o token tem permissão de escrita.
 
 const soDigitos = (valor: string) => valor.replace(/\D/g, "");
 
@@ -31,6 +37,15 @@ function normalizar(texto: string) {
   return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
 }
 
+/** `true` quando a listagem tem mais páginas além da que foi lida. */
+function temMaisPaginas(resposta: Record<string, unknown>) {
+  const meta = resposta.meta;
+  return (
+    !isObjeto(meta) ||
+    (meta.proxima_pagina !== null && meta.proxima_pagina !== undefined)
+  );
+}
+
 /**
  * Procura um cliente pelo CPF. Retorna `null` se não existir.
  * É só leitura, então pode repetir a consulta em caso de falha.
@@ -41,7 +56,7 @@ export async function buscarClientePorCpf(
   const digitos = soDigitos(cpf);
   if (digitos.length !== 11) throw new Error("CPF inválido para consulta.");
 
-  const params = new URLSearchParams({ cpf: formatCPF(digitos) });
+  const params = new URLSearchParams({ cpf_cnpj: digitos, limite: "100" });
   const resposta = await consultarComRetentativa(() =>
     apiRequest<unknown>(`clientes?${params.toString()}`, "GET"),
   );
@@ -55,16 +70,15 @@ export async function buscarClientePorCpf(
     throw new Error("Resposta inválida ao consultar clientes.");
   }
 
-  // Não confia só no filtro da API: compara o CPF de cada resultado.
+  // A busca é parcial: compara o CPF completo de cada resultado.
   const encontrado = resposta.data.find(
-    (c) => c.cpf !== null && soDigitos(c.cpf) === digitos,
+    (c) => typeof c.cpf === "string" && soDigitos(c.cpf) === digitos,
   );
   if (encontrado) return encontrado;
 
-  // Se o filtro foi ignorado e há mais páginas, "não achei" não é confiável:
-  // cadastrar agora poderia duplicar o cliente.
-  const meta = resposta.meta;
-  if (isObjeto(meta) && meta.proxima_pagina !== null) {
+  // Com mais páginas, "não achei" não é confiável: cadastrar agora poderia
+  // duplicar o cliente.
+  if (temMaisPaginas(resposta)) {
     throw new Error(
       "A consulta de clientes por CPF não restringiu os resultados.",
     );
@@ -72,12 +86,57 @@ export async function buscarClientePorCpf(
   return null;
 }
 
+/** Sigla da UF → id do estado no GestãoClick (MG, por exemplo, é "11"). */
+async function consultarIdsEstados(): Promise<Record<string, string>> {
+  const resposta = await consultarComRetentativa(() =>
+    apiRequest<unknown>("estados?limite=100", "GET"),
+  );
+  if (
+    !isObjeto(resposta) ||
+    resposta.code !== 200 ||
+    !Array.isArray(resposta.data) ||
+    temMaisPaginas(resposta)
+  ) {
+    throw new Error("Resposta inválida ao consultar estados.");
+  }
+
+  const ids: Record<string, string> = {};
+  for (const item of resposta.data) {
+    if (
+      isObjeto(item) &&
+      typeof item.id === "string" &&
+      /^[0-9]+$/.test(item.id) &&
+      typeof item.sigla === "string"
+    ) {
+      ids[item.sigla.trim().toUpperCase()] = item.id;
+    }
+  }
+  if (Object.keys(ids).length < 27) {
+    throw new Error("Lista de estados do GestãoClick incompleta.");
+  }
+  return ids;
+}
+
+// A tabela de estados não muda: guarda por uma semana.
+const buscarIdsEstados = unstable_cache(
+  consultarIdsEstados,
+  ["gestaoclick-estados-v1"],
+  { revalidate: 604800, tags: ["gestaoclick-estados"] },
+);
+
 /** Descobre o id da cidade nas tabelas de apoio do GestãoClick (não é o código IBGE). */
 export async function buscarIdCidade(
   cidade: string,
   uf: string,
 ): Promise<string> {
-  const params = new URLSearchParams({ nome: cidade });
+  const estadoId = (await buscarIdsEstados())[uf.trim().toUpperCase()];
+  if (!estadoId) throw new Error(`UF desconhecida: ${uf}.`);
+
+  const params = new URLSearchParams({
+    nome: cidade.trim(),
+    estado_id: estadoId,
+    limite: "100",
+  });
   const resposta = await consultarComRetentativa(() =>
     apiRequest<unknown>(`cidades?${params.toString()}`, "GET"),
   );
@@ -90,25 +149,25 @@ export async function buscarIdCidade(
     throw new Error("Resposta inválida ao consultar cidades.");
   }
 
+  // O filtro `nome` é parcial ("São José" traz várias): exige o nome exato.
   const nomeAlvo = normalizar(cidade);
-  const ufAlvo = uf.trim().toUpperCase();
-  const candidata = resposta.data.find((item) => {
-    if (
-      !isObjeto(item) ||
-      typeof item.id !== "string" ||
-      typeof item.nome !== "string"
-    ) {
-      return false;
-    }
-    if (normalizar(item.nome) !== nomeAlvo) return false;
-    const ufItem = item.estado ?? item.uf;
-    return typeof ufItem !== "string" || ufItem.toUpperCase() === ufAlvo;
-  });
+  const candidatas = resposta.data.filter(
+    (item): item is { id: string; nome: string } =>
+      isObjeto(item) &&
+      typeof item.id === "string" &&
+      /^[0-9]+$/.test(item.id) &&
+      typeof item.nome === "string" &&
+      normalizar(item.nome) === nomeAlvo,
+  );
 
-  if (!isObjeto(candidata) || typeof candidata.id !== "string") {
-    throw new Error(`Cidade não encontrada no GestãoClick: ${cidade}/${uf}.`);
+  if (candidatas.length === 1) return candidatas[0].id;
+  if (candidatas.length > 1) {
+    throw new Error(`Mais de uma cidade ${cidade}/${uf} no GestãoClick.`);
   }
-  return candidata.id;
+  if (temMaisPaginas(resposta)) {
+    throw new Error(`A busca da cidade ${cidade}/${uf} não foi conclusiva.`);
+  }
+  throw new Error(`Cidade não encontrada no GestãoClick: ${cidade}/${uf}.`);
 }
 
 /**
@@ -129,17 +188,17 @@ export async function cadastrarCliente(
     nome: dados.nome,
     cpf: formatCPF(soDigitos(dados.cpf)),
     email: dados.email,
-    celular: dados.celular,
+    celular: formatPhone(soDigitos(dados.celular), { mask: "nanp" }),
     ativo: "1",
     enderecos:
       endereco && cidadeId
         ? [
             {
               endereco: {
-                cep: endereco.cep,
+                cep: formatCep(soDigitos(endereco.cep)),
                 logradouro: endereco.logradouro,
                 numero: endereco.numero,
-                complemento: endereco.complemento ?? null,
+                complemento: endereco.complemento ?? "",
                 bairro: endereco.bairro,
                 cidade_id: cidadeId,
                 estado: endereco.estado.toUpperCase(),

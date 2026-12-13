@@ -10,6 +10,8 @@ export type OpcaoTamanho = { nome: string; disponivel: boolean };
 
 type Props = {
   produto: Produto;
+  /** Preço a mostrar: o da variação escolhida, ou o do produto. */
+  valor: number;
   cores: OpcaoCor[];
   tamanhos: OpcaoTamanho[];
   /** `null` = nada escolhido ainda. */
@@ -19,7 +21,6 @@ type Props = {
   aoAlterarTamanho: (nome: string) => void;
 };
 
-// Linha fina de canto a canto (1px, sem escalar), para tamanho sem estoque.
 function BarraDiagonal() {
   return (
     <svg
@@ -41,6 +42,7 @@ function BarraDiagonal() {
 
 export default function ProductDetails({
   produto,
+  valor,
   cores,
   tamanhos,
   corId,
@@ -50,7 +52,7 @@ export default function ProductDetails({
 }: Props) {
   const nomeFormatado = FormatarNome(produto.nome);
   const segmento = FormatarNome(produto.segmento);
-  const valorFormatado = formatarMoeda(produto.valor);
+  const valorFormatado = formatarMoeda(valor);
   const corAtual = cores.find(({ cor }) => cor.id === corId)?.cor;
   const clasesDivTamanho =
     "relative border-border border flex justify-center items-center w-14 h-12 rounded-md";

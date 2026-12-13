@@ -17,7 +17,11 @@ import SetaExterna from "../ui/SetaExterna";
 const estadoInicial: CompradorState = { ok: false };
 
 type StatusCep =
-  "ocioso" | "buscando" | "encontrado" | "naoEncontrado" | "falhou";
+  | "ocioso"
+  | "buscando"
+  | "encontrado"
+  | "naoEncontrado"
+  | "falhou";
 
 export type DadosDaLoja = {
   endereco: string | null;
@@ -476,9 +480,16 @@ export default function DadosCompradorForm({ loja }: Props) {
           {pending ? "Validando..." : "Continuar para o pagamento"}
         </button>
 
+        {state.erroPedido && (
+          <p role="alert" className="text-sm text-red-700">
+            {state.erroPedido}
+          </p>
+        )}
         {state.ok && (
           <p role="status" className="text-sm text-green-700">
-            Dados confirmados.
+            {state.pedido
+              ? `Pedido nº ${state.pedido} registrado. Falta o pagamento.`
+              : "Dados confirmados."}
           </p>
         )}
       </div>

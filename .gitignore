@@ -40,6 +40,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# configurações locais do Claude Code
+.claude/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# página início desativada por enquanto (pasta com "_" fica fora das rotas do Next)
+/app/_sobre/

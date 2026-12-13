@@ -1,5 +1,4 @@
 import { unstable_cache } from "next/cache";
-import { ApiResponse } from "@/types/apiResponse";
 import { apiRequest } from "./cliente";
 import { consultarComRetentativa } from "./retentativa";
 import { ProdutoApi } from "@/types/produto/produtoApi";
@@ -17,22 +16,6 @@ function escolherLoja(loja: Loja) {
   } else {
     return newflow_id;
   }
-}
-
-export async function getProdutosApiLoja(loja: Loja): Promise<ProdutoApi[]> {
-  const lojaId = escolherLoja(loja);
-
-  if (!lojaId) {
-    throw new Error(`ID da loja ${loja} não configurado.`);
-  }
-
-  const params = new URLSearchParams({ loja_id: lojaId });
-  const response: ApiResponse<ProdutoApi[]> = await apiRequest(
-    `produtos?${params.toString()}`,
-    "GET",
-  );
-
-  return response.data;
 }
 
 /**
@@ -70,8 +53,6 @@ export function unificarProdutos(
     const saldoIntimidade = new Map(
       (correspondente?.variacoes ?? []).map((v) => [v.id, v.estoque]),
     );
-    // Todas as variações cadastradas ficam (com saldo mínimo 0): "não existe"
-    // é diferente de "esgotada", e a página do produto mostra a diferença.
     const todas = produto.variacoes.map((v) => ({
       ...v,
       estoque: Math.max(0, v.estoque + (saldoIntimidade.get(v.id) ?? 0)),
@@ -79,39 +60,24 @@ export function unificarProdutos(
     const comSaldo = todas.filter((v) => v.estoque > 0);
 
     definirVariacoes(unificado, todas);
-    // `estoque`, `cores` e `tamanhos` consideram só o que pode ser vendido.
     Object.assign(unificado, opcoesDe(comSaldo));
     return unificado;
   });
 }
 
-export async function getProdutoLojaById(
-  id: number,
-  loja: Loja,
-): Promise<ProdutoApi> {
-  const lojaId = escolherLoja(loja);
+const MAX_PAGINAS_CODIGO = 5;
 
-  if (!lojaId) {
-    throw new Error(`ID da loja ${loja} não configurado.`);
-  }
+function isObjeto(valor: unknown): valor is Record<string, unknown> {
+  return typeof valor === "object" && valor !== null && !Array.isArray(valor);
+}
 
-  const params = new URLSearchParams({
-    id: String(id),
-    loja_id: lojaId,
-  });
-
-  const response = await apiRequest<ProdutoApi[]>(
-    `produtos?${params.toString()}`,
-    "GET",
+/** Confere só o que é usado para escolher o produto; o mapeador lê o resto. */
+function isProdutoApi(valor: unknown): valor is ProdutoApi {
+  return (
+    isObjeto(valor) &&
+    typeof valor.id === "string" &&
+    typeof valor.codigo_interno === "string"
   );
-
-  const produto = response.data.find((produto) => produto.id == String(id));
-
-  if (!produto) {
-    throw new Error(`Produto ${id} não encontrado`);
-  }
-
-  return produto;
 }
 
 export async function getProdutoLojaByCodigo(
@@ -130,17 +96,48 @@ export async function getProdutoLojaByCodigo(
     throw new Error(`ID da loja ${loja} não configurado.`);
   }
 
-  const params = new URLSearchParams({ loja_id: lojaId });
-  params.set("codigo", codigoInterno); // parâmetro de busca da API
-
-  const { data }: ApiResponse<ProdutoApi[]> = await apiRequest(
-    `produtos?${params.toString()}`,
-    "GET",
-  );
-
-  const correspondencias = data.filter(
-    (produto) => produto.codigo_interno === codigoInterno,
-  );
+  // O filtro `codigo` é parcial (código interno ou de barras): um código curto
+  // pode trazer muitos produtos, então lê todas as páginas antes de concluir
+  // que o produto não existe.
+  const correspondencias: ProdutoApi[] = [];
+  for (let pagina = 1; ; pagina++) {
+    if (pagina > MAX_PAGINAS_CODIGO) {
+      throw new Error(
+        `Busca pelo código ${codigoInterno} trouxe resultados demais.`,
+      );
+    }
+    const params = new URLSearchParams({
+      loja_id: lojaId,
+      codigo: codigoInterno,
+      limite: "100",
+      pagina: String(pagina),
+    });
+    const resposta = await apiRequest<unknown>(
+      `produtos?${params.toString()}`,
+      "GET",
+    );
+    if (
+      !isObjeto(resposta) ||
+      resposta.code !== 200 ||
+      resposta.status !== "success" ||
+      !Array.isArray(resposta.data) ||
+      !resposta.data.every(isProdutoApi)
+    ) {
+      throw new Error(
+        `Resposta inválida ao consultar o produto ${codigoInterno}.`,
+      );
+    }
+    correspondencias.push(
+      ...resposta.data.filter(
+        (produto) => produto.codigo_interno.trim() === codigoInterno,
+      ),
+    );
+    const meta = resposta.meta;
+    if (!isObjeto(meta)) {
+      throw new Error("Metadados de paginação dos produtos inválidos.");
+    }
+    if (meta.proxima_pagina === null || resposta.data.length === 0) break;
+  }
 
   if (correspondencias.length === 0) {
     throw new Error(`Produto ${codigoInterno} não encontrado.`);

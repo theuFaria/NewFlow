@@ -1,7 +1,7 @@
 import DadosCompradorForm from "@/components/comprador/DadosCompradorForm";
 import CheckoutProvider from "@/components/comprador/CheckoutProvider";
 import ResumoPedido from "@/components/comprador/ResumoPedido";
-import { conteudoHome } from "@/app/(sobre)/inicio/content";
+import { lojaFisica } from "@/lib/site";
 
 export default function Page() {
   return (
@@ -18,8 +18,8 @@ export default function Page() {
           <div className="w-full flex-1 lg:pr-10">
             <DadosCompradorForm
               loja={{
-                endereco: conteudoHome.endereco,
-                mapsUrl: conteudoHome.mapsUrl,
+                endereco: lojaFisica.endereco,
+                mapsUrl: lojaFisica.mapsUrl,
               }}
             />
           </div>

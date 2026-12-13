@@ -4,7 +4,6 @@ import { useState } from "react";
 import Image from "next/image";
 import type { Produto } from "@/types/produto/produto";
 import Link from "next/link";
-import Button from "../ui/Button";
 
 export default function ProdutoImage({ produto }: { produto: Produto }) {
   const [mostrarSegundaFoto, setMostrarSegundaFoto] = useState(false);

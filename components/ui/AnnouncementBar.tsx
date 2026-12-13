@@ -7,7 +7,7 @@ type Props = {
 export default function AnnouncementBar({ text, markupText, invert }: Props) {
   return (
     <div
-      className={`w-full h-8 bg-[#F1ECEA] flex justify-center items-center font-medium gap-1.5
+      className={`w-full h-8 bg-sand flex justify-center items-center font-medium gap-1.5
     ${invert && "flex-row-reverse"}`}
     >
       <span>{text}</span>

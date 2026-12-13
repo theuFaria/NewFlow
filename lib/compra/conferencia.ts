@@ -27,7 +27,11 @@ const carrinhoEnviadoSchema = z.array(itemEnviadoSchema).min(1).max(50);
 
 export type ItemConferido = {
   codigoProduto: string;
+  /** id do produto na loja NewFlow do GestãoClick. */
+  produtoId: string;
   variacaoId?: string;
+  /** id da variação na loja NewFlow, que a venda pede em `variacao_id`. */
+  variacaoErpId?: string;
   nome: string;
   cor?: string;
   tamanho?: string;
@@ -122,7 +126,6 @@ async function conferir(carrinho: unknown): Promise<ResultadoConferencia> {
       .join(" · ");
 
     if (produto.variacoes.length > 0 && !variacao) {
-      // Variação inexistente ou sem saldo (o produto unificado só traz as com saldo).
       problemas.push(`${descricao}: esta opção não está disponível.`);
       continue;
     }
@@ -141,22 +144,26 @@ async function conferir(carrinho: unknown): Promise<ResultadoConferencia> {
       continue;
     }
 
-    // O preço do navegador só serve para avisar que mudou; vale o do ERP.
-    if (Math.abs(item.valor - produto.valor) > 0.001) {
+    // O preço do navegador só serve para avisar que mudou; vale o do ERP, e o
+    // da variação quando ela existe (variações podem ter preços diferentes).
+    const preco = variacao?.valor ?? produto.valor;
+    if (Math.abs(item.valor - preco) > 0.001) {
       problemas.push(
-        `${descricao}: o preço mudou para ${moeda(produto.valor)}. Confira o carrinho.`,
+        `${descricao}: o preço mudou para ${moeda(preco)}. Confira o carrinho.`,
       );
       continue;
     }
 
     conferidos.push({
       codigoProduto: produto.codigo_interno,
+      produtoId: produto.id,
       variacaoId: variacao?.id,
+      variacaoErpId: variacao?.idErp,
       nome: produto.nome,
       cor: variacao?.cor?.nome,
       tamanho: variacao?.tamanho,
       quantidade: item.quantidade,
-      valor: produto.valor,
+      valor: preco,
     });
   }
 

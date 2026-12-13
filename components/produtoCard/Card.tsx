@@ -9,9 +9,15 @@ export default function ProductCard({ produto }: { produto: Produto }) {
   const valorFormatado = formatarMoeda(produto.valor);
   const nomeFormatado = formatarNome(String(produto.nome ?? ""));
   const nomeExibicao = nomeFormatado || "Produto sem nome";
+  const esgotado = produto.estoque <= 0;
 
   return (
-    <div className="w-full max-w-77 min-w-0 mx-auto h-full min-h-135">
+    <div className="relative w-full max-w-77 min-w-0 mx-auto h-full min-h-135">
+      {esgotado && (
+        <span className="absolute top-2 left-2 z-10 rounded-sm bg-black/75 px-2 py-1 text-[10px] font-semibold tracking-widest text-white uppercase pointer-events-none">
+          Esgotado
+        </span>
+      )}
       <ProdutoImage produto={produto} />
       <div className="h-[25%] flex flex-col font-medium">
         <span className="text-[10px] pb-2 text-accent font-semibold tracking-widest">

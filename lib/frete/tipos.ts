@@ -12,4 +12,5 @@ export type OpcaoFrete = {
 };
 
 export type ResultadoFrete =
-  { ok: true; opcoes: OpcaoFrete[] } | { ok: false; erro: string };
+  | { ok: true; opcoes: OpcaoFrete[] }
+  | { ok: false; erro: string };

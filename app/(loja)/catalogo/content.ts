@@ -40,9 +40,12 @@ async function carregarCatalogoSelecionado(
   const produtos: Produto[] = [];
   const pendentes: ProdutoPendente[] = [];
 
-  // O catálogo só mostra o que tem estoque (NewFlow + Intimidade) maior que zero.
+  // Esgotados também aparecem (só para ver), depois dos que têm estoque.
+  // Desativados no GestãoClick ficam de fora.
+  const esgotados: Produto[] = [];
   const adicionar = (produto: Produto) => {
-    if (produto.estoque > 0) produtos.push(produto);
+    if (!produto.ativo) return;
+    (produto.estoque > 0 ? produtos : esgotados).push(produto);
   };
 
   for (const item of selecionados) {
@@ -84,7 +87,7 @@ async function carregarCatalogoSelecionado(
     console.error("Produtos que falharam após a segunda tentativa:", pendentes);
   }
 
-  return { produtos, pendentes };
+  return { produtos: [...produtos, ...esgotados], pendentes };
 }
 
 export async function buscarProdutos(): Promise<ResultadoCatalogo> {
@@ -105,7 +108,7 @@ export async function buscarProdutos(): Promise<ResultadoCatalogo> {
 // Alterações no CSV, nas referências ou nas raízes geram outra entrada.
 const buscarCatalogoEmCache = unstable_cache(
   carregarCatalogoSelecionado,
-  ["catalogo-produtos-selecionados-v5-estoque-unificado"],
+  ["catalogo-produtos-selecionados-v8-variacao-erp"],
   // Curto porque o estoque muda com as vendas; a compra confere de novo.
   { revalidate: 900 },
 );

@@ -68,6 +68,8 @@ export default function SelecaoProduto({ produto }: Props) {
   const disponivel = semVariacoes ? produto.estoque : (variacao?.estoque ?? 0);
   const indisponivel = selecaoCompleta && disponivel <= 0;
   const quantidadeValida = Math.min(Math.max(1, quantidade), Math.max(1, disponivel));
+  // Variações podem ter preços diferentes: vale o da escolhida.
+  const valor = variacao?.valor ?? produto.valor;
 
   function avisarFalta() {
     if (faltaCor && faltaTamanho) setAviso("Selecione a cor e o tamanho.");
@@ -84,7 +86,7 @@ export default function SelecaoProduto({ produto }: Props) {
           cor: variacao?.cor?.nome,
           tamanho: variacao?.tamanho,
           quantidade: quantidadeValida,
-          valor: produto.valor,
+          valor,
           codigoProduto: produto.codigo_interno,
           variacaoId: variacao?.id,
           estoque: disponivel,
@@ -96,6 +98,7 @@ export default function SelecaoProduto({ produto }: Props) {
       {aviso && <AvisoTopo mensagem={aviso} aoFechar={fecharAviso} />}
       <ProductDetails
         produto={produto}
+        valor={valor}
         cores={temCores ? cores : []}
         tamanhos={temTamanhos ? tamanhos : []}
         corId={corEscolhida}
@@ -103,14 +106,23 @@ export default function SelecaoProduto({ produto }: Props) {
         aoAlterarCor={setCorEscolhida}
         aoAlterarTamanho={setTamanhoEscolhido}
       />
-      <BuyProduct
-        quantidade={quantidadeValida}
-        maximo={disponivel}
-        aoAlterar={setQuantidade}
-        produtoSelecionado={item}
-        indisponivel={indisponivel}
-        aoFaltarSelecao={avisarFalta}
-      />
+      {produto.estoque <= 0 ? (
+        <p
+          role="status"
+          className="rounded-md border border-border bg-red-50 shadow p-4 text-sm font-semibold"
+        >
+          Produto esgotado.
+        </p>
+      ) : (
+        <BuyProduct
+          quantidade={quantidadeValida}
+          maximo={disponivel}
+          aoAlterar={setQuantidade}
+          produtoSelecionado={item}
+          indisponivel={indisponivel}
+          aoFaltarSelecao={avisarFalta}
+        />
+      )}
     </div>
   );
 }

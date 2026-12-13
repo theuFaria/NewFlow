@@ -23,7 +23,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <link rel="shortcut icon" href="/images/icon.svg" type="image/x-icon" />
       </head>
       <body
-        className={`${inter.className} bg-yellow-100 overflow-x-hidden min-h-screen flex flex-col`}
+        className={`${inter.className} bg-sand overflow-x-hidden min-h-screen flex flex-col`}
       >
         <CartProvider>
           {children}

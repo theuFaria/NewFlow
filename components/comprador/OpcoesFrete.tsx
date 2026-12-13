@@ -73,7 +73,9 @@ export default function OpcoesFrete({
             checked={escolhida?.id === opcao.id}
             onChange={() => aoEscolher(opcao)}
             icone={<Truck size={20} />}
-            titulo={`${opcao.empresa ? `${opcao.empresa} · ` : ""}${opcao.nome} · ${formatarMoeda(opcao.preco)}`}
+            // Só a transportadora e o valor; o nome do serviço (.Com,
+            // .Package) fica de fora. Sem a empresa, cai no nome do serviço.
+            titulo={`${opcao.empresa || opcao.nome} · ${formatarMoeda(opcao.preco)}`}
             descricao={`Entrega em ${prazo(opcao)}.`}
           />
         ))}

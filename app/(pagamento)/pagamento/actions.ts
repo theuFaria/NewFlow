@@ -8,7 +8,12 @@ import {
 } from "@/lib/compra/comprador";
 import { dominioRecebeEmail } from "@/lib/compra/emailDominio";
 import { cotarFrete } from "@/lib/frete/melhorEnvio";
-import { conferirCarrinho } from "@/lib/compra/conferencia";
+import {
+  conferirCarrinho,
+  type ItemConferido,
+} from "@/lib/compra/conferencia";
+import { criarPedido } from "@/lib/compra/pedido";
+import type { OpcaoFrete } from "@/lib/frete/tipos";
 
 /** Lê o carrinho enviado pelo navegador; qualquer coisa estranha vira `null`. */
 function lerCarrinho(formData: FormData): unknown {
@@ -19,23 +24,26 @@ function lerCarrinho(formData: FormData): unknown {
   }
 }
 
-/** `undefined` quando a opção escolhida existe na cotação do servidor. */
+/** A opção escolhida, com o preço da cotação do servidor, ou o erro. */
 async function conferirFrete(
   cep: string,
   itens: { quantidade: number; valor: number }[],
   servicoId: number,
-): Promise<string | undefined> {
+): Promise<{ opcao: OpcaoFrete } | { erro: string }> {
   if (!Number.isInteger(servicoId) || servicoId <= 0) {
-    return "Escolha uma opção de envio.";
+    return { erro: "Escolha uma opção de envio." };
   }
   try {
     const opcoes = await cotarFrete({ cepDestino: cep, itens });
-    return opcoes.some((opcao) => opcao.id === servicoId)
-      ? undefined
-      : "Esta opção de envio não está mais disponível. Escolha outra.";
+    const opcao = opcoes.find((o) => o.id === servicoId);
+    return opcao
+      ? { opcao }
+      : { erro: "Esta opção de envio não está mais disponível. Escolha outra." };
   } catch (erro) {
     console.error("Falha ao conferir o frete:", erro);
-    return "Não foi possível confirmar o frete agora. Tente novamente em instantes.";
+    return {
+      erro: "Não foi possível confirmar o frete agora. Tente novamente em instantes.",
+    };
   }
 }
 
@@ -64,18 +72,25 @@ export async function salvarComprador(
   // é confiável.
   let problemasCarrinho: string[] = [];
   let erroFrete: string | undefined;
+  let itens: ItemConferido[] = [];
+  let frete: OpcaoFrete | undefined;
   try {
     const conferencia = await conferirCarrinho(lerCarrinho(formData));
     if (!conferencia.ok) {
       problemasCarrinho = conferencia.problemas;
-    } else if (resultado.success && resultado.data.tipoEntrega === "envio") {
-      // O frete é cotado de novo com os preços do GestãoClick: o valor mostrado
-      // na tela não é aceito sem conferência.
-      erroFrete = await conferirFrete(
-        resultado.data.cep,
-        conferencia.itens,
-        Number(formData.get("servicoFrete")),
-      );
+    } else {
+      itens = conferencia.itens;
+      if (resultado.success && resultado.data.tipoEntrega === "envio") {
+        // O frete é cotado de novo com os preços do GestãoClick: o valor
+        // mostrado na tela não é aceito sem conferência.
+        const conferido = await conferirFrete(
+          resultado.data.cep,
+          conferencia.itens,
+          Number(formData.get("servicoFrete")),
+        );
+        if ("erro" in conferido) erroFrete = conferido.erro;
+        else frete = conferido.opcao;
+      }
     }
   } catch (erro) {
     console.error("Falha ao conferir o carrinho:", erro);
@@ -99,10 +114,26 @@ export async function salvarComprador(
     };
   }
 
-  // TODO: definir o destino de resultado.data (celular, cpf e cep só com dígitos,
-  // email em minúsculas): gateway de pagamento, cadastro de cliente no GestãoClick
-  // (paraNovoCliente + obterOuCadastrarCliente em lib/gestaoclick/clientes.ts) ou
-  // estado do checkout. Não registrar o CPF em logs.
-
-  return { ok: true, values };
+  // Cadastra (ou reaproveita) o cliente e cria a venda "aguardando pagamento".
+  // Não registrar o CPF em logs.
+  try {
+    const pedido = await criarPedido({
+      comprador: resultado.data,
+      itens,
+      frete: frete && { servicoId: frete.id, preco: frete.preco },
+    });
+    return { ok: true, values, pedido: pedido.numero };
+  } catch (erro) {
+    console.error(
+      "Falha ao criar o pedido:",
+      erro instanceof Error ? erro.message : erro,
+    );
+    return {
+      ok: false,
+      errors,
+      erroPedido:
+        "Não foi possível registrar o pedido agora. Tente novamente em instantes.",
+      values,
+    };
+  }
 }

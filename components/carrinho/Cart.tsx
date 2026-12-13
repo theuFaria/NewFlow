@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import Button from "../ui/Button";
-import { Divide, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useCarrinho } from "./CartProvider";
 import styles from "./Cart.module.css";
 import ItemCard from "./ItemCart";

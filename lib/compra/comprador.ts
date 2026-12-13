@@ -159,6 +159,10 @@ export type CompradorState = {
   problemasCarrinho?: string[];
   /** Opção de frete ausente ou que não confere com a cotação do servidor. */
   erroFrete?: string;
+  /** Falha ao registrar o pedido (banco ou GestãoClick). */
+  erroPedido?: string;
+  /** Número do pedido criado. */
+  pedido?: number;
   values?: Partial<Record<CampoComprador, string>>;
 };
 

@@ -10,11 +10,11 @@ export default function LayoutCatalogo({ children }: Props) {
     <>
       <header>
         <NavbarEcommerce />
-        <AnnouncementBar
-          text="nas três primeiras compras"
+        {/* <AnnouncementBar
+          text="acima de  R$ 200"
           markupText="FRETE GRÁTIS"
           invert
-        />
+        /> */}
       </header>
       {children}
     </>
