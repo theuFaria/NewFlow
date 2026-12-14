@@ -8,9 +8,9 @@ O projeto ainda está em construção. A apresentação visual, os textos e as i
 
 ## Funcionalidades atuais
 
-- Navegação e rodapé compartilhados entre as páginas.
-- **Catálogo** com os produtos escolhidos pelo cliente em um arquivo CSV, segmentados em moda fitness e moda íntima.
-- **Página de produto** com fotos, seleção de cor, tamanho e quantidade, e informações vindas do ERP.
+- Barra de navegação e rodapé. A página de finalização usa uma barra própria, com o retorno ao catálogo.
+- **Catálogo** com os produtos escolhidos pelo cliente em um arquivo CSV.
+- **Página de produto** com fotos, seleção de cor, tamanho e quantidade, e informações vindas do ERP, incluindo a classificação em moda fitness ou moda íntima. O catálogo ainda não é separado nem filtrado por essa classificação.
 - **Carrinho de compras** em painel lateral, com contador na barra de navegação, alteração de quantidade e remoção de itens. O carrinho fica salvo no navegador (`localStorage`).
 - Cliente HTTP para comunicação com a API do ERP, com retentativa em caso de falha e cache das consultas.
 - Tipos e mapeadores para adaptar os dados do ERP (produtos, grades de variações e grupos) ao site.
@@ -45,12 +45,12 @@ As credenciais são carregadas por variáveis de ambiente. O arquivo `.env.local
 
 ## Pedidos e banco de dados
 
-Os pedidos ficam num banco PostgreSQL (Neon), definido em `lib/db/schema.ts`. O banco guarda só o que o GestãoClick não resolve: o número do pedido, a ligação entre pedido, venda e pagamento, e os avisos do gateway já processados. Produtos, estoque e o cadastro do cliente (CPF incluído) continuam no GestãoClick.
+Os pedidos ficam num banco PostgreSQL (Neon), definido em `lib/db/schema.ts`. O banco guarda só o que o GestãoClick não resolve: o número do pedido e a ligação entre o pedido, o cliente e a venda. Produtos, estoque e o cadastro do cliente (CPF incluído) continuam no GestãoClick.
 
-- **`pedidos`**: número (a partir de 100000, usado como código da venda no GestãoClick), situação (`Cancelada`,`Em aberto`, `Concretizada`), e-mail, tipo de entrega, valores, itens conferidos e os ids do cliente, da venda e do pagamento.
-- **`eventos_pagamento`**: avisos do gateway já recebidos, para que o mesmo aviso não seja processado duas vezes.
+- **`pedidos`**: número (a partir de 100000, usado como código da venda no GestãoClick), situação (`criando`, `aguardando_pagamento` ou `falhou`; `pago` e `cancelado` estão previstas para quando houver pagamento), e-mail, tipo de entrega, valores, itens conferidos e os ids do cliente e da venda. Há um campo reservado para o id do pagamento.
+- **`eventos_pagamento`**: tabela reservada para os avisos do gateway de pagamento. Ainda não é usada.
 
-Se o cadastro do cliente ou a criação da venda falhar, o pedido fica como `falhou`, com a mensagem de erro e sem dados pessoais. Antes de desistir, o servidor confere se a venda chegou a ser criada, para não duplicá-la.
+Se o cadastro do cliente ou a criação da venda falhar, o pedido fica como `falhou`, com a mensagem de erro, na qual o CPF não é registrado por este código. O e-mail do comprador fica guardado no pedido. Antes de desistir, o servidor confere se a venda chegou a ser criada, para não duplicá-la.
 
 As alterações no banco são versionadas em `drizzle/`. Depois de mudar `lib/db/schema.ts`, gere a migração com `npm run db:generate` e aplique com `npm run db:migrate`, no banco local e no usado pela Vercel.
 
