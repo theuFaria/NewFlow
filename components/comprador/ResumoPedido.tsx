@@ -6,6 +6,7 @@ import { useCarrinho } from "@/components/carrinho/CartProvider";
 import { useCheckout } from "./CheckoutProvider";
 import formatarMoeda from "@/types/utilitarios/formatarMoeda";
 import formatarNome from "@/types/utilitarios/formatarNome";
+import Button from "../ui/Button";
 
 export default function ResumoPedido() {
   const { items, carrinhoCarregado, abrirCarrinho } = useCarrinho();
@@ -28,13 +29,12 @@ export default function ResumoPedido() {
         <h2 id="resumo-titulo" className="text-xl">
           Seu pedido
         </h2>
-        <button
-          type="button"
+        <Button
           onClick={abrirCarrinho}
           className="text-[13px] underline hover:cursor-pointer"
-        >
-          Editar carrinho
-        </button>
+          variant="empty"
+          texto="Editar carrinho"
+        ></Button>
       </div>
 
       {!carrinhoCarregado ? (

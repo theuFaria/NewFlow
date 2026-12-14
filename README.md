@@ -8,7 +8,6 @@ O projeto ainda está em construção. A apresentação visual, os textos e as i
 
 ## Funcionalidades atuais
 
-- Home responsiva com apresentação da marca, destaques, galeria de looks e mapa de localização.
 - Navegação e rodapé compartilhados entre as páginas.
 - **Catálogo** com os produtos escolhidos pelo cliente em um arquivo CSV, segmentados em moda fitness e moda íntima.
 - **Página de produto** com fotos, seleção de cor, tamanho e quantidade, e informações vindas do ERP.
